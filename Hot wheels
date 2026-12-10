@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hot Wheels Tracker</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #10131c;
+  color: white;
+}
+
+header {
+  background: #e5232e;
+  padding: 22px 16px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 25px;
+  font-weight: 900;
+}
+
+header p {
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+.hero {
+  padding: 35px 18px;
+  text-align: center;
+  background: linear-gradient(145deg, #252c3d, #10131c);
+}
+
+.hero h2 {
+  font-size: 29px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  color: #c5c9d3;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px 15px;
+}
+
+.search {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #41495c;
+  background: #202636;
+  color: white;
+  font-size: 15px;
+  margin-bottom: 15px;
+}
+
+.filters {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.filters button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 20px;
+  background: #30394c;
+  color: white;
+  cursor: pointer;
+}
+
+.filters button.active {
+  background: #e5232e;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  background: #202636;
+  border: 1px solid #343d50;
+  border-radius: 13px;
+  padding: 15px;
+}
+
+.car-icon {
+  font-size: 45px;
+  text-align: center;
+  padding: 15px 0;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin-bottom: 9px;
+}
+
+.card p {
+  color: #b9c0ce;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.status {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 15px;
+  font-size: 11px;
+  background: #174b36;
+  color: #72f0ad;
+}
+
+.out {
+  background: #51302d;
+  color: #ffaaa2;
+}
+
+.note {
+  margin-top: 20px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #30394c;
+  color: #c5c9d3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #929aaa;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🔥 HOT WHEELS TRACKER</h1>
+  <p>Your Hot Wheels collection finder</p>
+</header>
+
+<section class="hero">
+  <h2>Find Your Next Hot Wheels</h2>
+  <p>Discover new arrivals and check availability<br>
+  across your favourite Hot Wheels collections.</p>
+</section>
+
+<main class="container">
+
+  <input
+    class="search"
+    id="search"
+    type="search"
+    placeholder="🔍 Search Hot Wheels..."
+    oninput="renderCars()"
+  >
+
+  <div class="filters">
+    <button class="active" onclick="setFilter('All', this)">All</button>
+    <button onclick="setFilter('Available', this)">Available</button>
+    <button onclick="setFilter('Out of Stock', this)">Out of Stock</button>
+  </div>
+
+  <div class="grid" id="cars"></div>
+
+  <div class="note">
+    ⚠️ Demo version: Car names and availability shown here
+    are sample data. Live store tracking and Telegram alerts
+    will be connected in a later step.
+  </div>
+
+</main>
+
+<footer>
+  HOT WHEELS TRACKER © 2026
+  <br><br>
+  Made for Hot Wheels collectors.
+</footer>
+
+<script>
+const cars = [
+  {
+    name: "Toyota Supra",
+    collection: "Fast & Furious",
+    status: "Available"
+  },
+  {
+    name: "Formula 1 Racer",
+    collection: "Racing",
+    status: "Available"
+  },
+  {
+    name: "McLaren",
+    collection: "Premium",
+    status: "Out of Stock"
+  },
+  {
+    name: "Nissan Skyline",
+    collection: "Fast & Furious",
+    status: "Available"
+  },
+  {
+    name: "Porsche 911",
+    collection: "Premium",
+    status: "Out of Stock"
+  },
+  {
+    name: "Ferrari Racer",
+    collection: "Racing",
+    status: "Available"
+  }
+];
+
+let currentFilter = "All";
+
+function setFilter(filter, button) {
+  currentFilter = filter;
+
+  document.querySelectorAll(".filters button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  button.classList.add("active");
+  renderCars();
+}
+
+function renderCars() {
+  const query = document.getElementById("search")
+    .value.toLowerCase();
+
+  const filtered = cars.filter(car => {
+    const matchesName =
+      car.name.toLowerCase().includes(query) ||
+      car.collection.toLowerCase().includes(query);
+
+    const matchesStatus =
+      currentFilter === "All" ||
+      car.status === currentFilter;
+
+    return matchesName && matchesStatus;
+  });
+
+  const container = document.getElementById("cars");
+
+  if (filtered.length === 0) {
+    container.innerHTML = "<p>No cars found.</p>";
+    return;
+  }
+
+  container.innerHTML = filtered.map(car => `
+    <div class="card">
+      <div class="car-icon">🏎️</div>
+      <h3>${car.name}</h3>
+      <p>${car.collection}</p>
+      <span class="status ${car.status === 'Out of Stock' ? 'out' : ''}">
+        ${car.status}
+      </span>
+    </div>
+  `).join("");
+}
+
+renderCars();
+</script>
+
+</body>
+</html>
